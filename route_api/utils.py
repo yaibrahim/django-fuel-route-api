@@ -1,17 +1,14 @@
-import pandas as pd
+import requests
 import os
+from dotenv import load_dotenv
 
-def load_fuel_data():
-    file_path = os.path.join(os.path.dirname(__file__), 'fuel_prices.csv')
-    df = pd.read_csv(file_path)
+load_dotenv()
 
-    df = df.rename(columns={
-        "OPIS Truckstop ID": "id",
-        "Truckstop Name": "name",
-        "Address": "address",
-        "City": "city",
-        "State": "state",
-        "Retail Price": "price"
-    })
+ORS_API_KEY = os.getenv("ORS_API_KEY")
 
-    return df
+def get_coordinates(city):
+    url = f"https://api.openrouteservice.org/geocode/search?api_key={ORS_API_KEY}&text={city}"
+    res = requests.get(url).json()
+
+    coords = res['features'][0]['geometry']['coordinates']
+    return coords  # [lon, lat]
